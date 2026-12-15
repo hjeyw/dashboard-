@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>둡둡 비서실 · 오늘의 대시보드</title>
+  <style>
+    :root {
+      --bg: #fdfaf3;
+      --card: #ffffff;
+      --ink: #24211c;
+      --muted: #766f65;
+      --line: #efe7d6;
+      --accent: #f7c948;
+      --accent-soft: #fff5d1;
+      --urgent: #e5484d;
+      --urgent-soft: #ffe8e8;
+      --active: #2f7d4d;
+      --active-soft: #e6f6ec;
+      --wait: #b4690e;
+      --wait-soft: #fff1db;
+      --shadow: 0 6px 20px rgba(45, 36, 18, 0.06);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      line-height: 1.48;
+    }
+
+    .wrap {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(145deg, #fff9e6 0%, #fff2c6 100%);
+      border: 1px solid #f4e2a8;
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .hero-img {
+      width: 82px;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+      background: #fffdf7;
+    }
+
+    .hero-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .hero-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: #8a6400;
+      letter-spacing: -0.01em;
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      font-size: 13px;
+      color: #5c5346;
+      margin: 0 0 10px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      color: var(--ink);
+    }
+
+    /* Section */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      letter-spacing: -0.01em;
+    }
+
+    .section-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #f5efe2;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .item {
+      padding: 12px 0;
+      border-top: 1px solid #f4efe4;
+    }
+
+    .item:first-of-type {
+      border-top: none;
+      padding-top: 2px;
+    }
+
+    .item:last-of-type {
+      padding-bottom: 2px;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .item-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .badge-urgent { background: var(--urgent-soft); color: var(--urgent); }
+    .badge-active { background: var(--active-soft); color: var(--active); }
+    .badge-wait   { background: var(--wait-soft); color: var(--wait); }
+    .badge-info   { background: var(--accent-soft); color: #8a6400; }
+
+    .item-time {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #6b6358;
+      margin-bottom: 3px;
+    }
+
+    .item-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .sub-group-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #8c8273;
+      margin: 12px 0 6px;
+      padding-top: 10px;
+      border-top: 1px dashed #e9e0ce;
+      text-transform: uppercase;
+    }
+
+    /* Interactive checklist */
+    .todo-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .todo-row input[type="checkbox"] {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: #eab308;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .todo-row.done .item-title,
+    .todo-row.done .item-desc {
+      text-decoration: line-through;
+      opacity: 0.52;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #93897a;
+      margin-top: 18px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <img src="character.png" alt="둡둡 비서실 캐릭터" class="hero-img" />
+      <div class="hero-meta">
+        <div class="hero-kicker">둡둡 비서실 · 2026.12.15 (화)</div>
+        <h1 class="hero-title">두부둡둡님 오늘 브리핑</h1>
+        <p class="hero-sub">천안 직무연수 중이세요. 오늘 마감이랑 급한 메일만 딱 모았어요.</p>
+        <div class="pill-row">
+          <span class="pill">🔥 오늘 마감 1</span>
+          <span class="pill">✅ 할 일 4</span>
+          <span class="pill">⏳ 대기 3</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">📅 오늘 &amp; 내일 일정</h2>
+        <span class="section-count">12.15 ~ 12.17</span>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <p class="item-title">AI스마트워킹 직무연수</p>
+          <span class="badge badge-active">진행 중</span>
+        </div>
+        <div class="item-time">오늘 10:00 ~ 18:00 · 천안</div>
+        <p class="item-desc">종일 연수 일정으로 외근 중이에요.</p>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <p class="item-title">연구비카드 정산 마감</p>
+          <span class="badge badge-urgent">오늘 마감</span>
+        </div>
+        <div class="item-time">오늘 종일 · 12/17(목) 출납일</div>
+        <p class="item-desc">연수 후 또는 틈날 때 정산 내역 꼭 확인해 주세요.</p>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <p class="item-title">기업현장교사 승급 접수기간</p>
+          <span class="badge badge-info">접수 시작</span>
+        </div>
+        <div class="item-time">12.15(화) ~ 12.21(월)</div>
+      </div>
+
+      <div class="sub-group-label">내일 (12.16 수) 미리 챙길 일정</div>
+
+      <div class="item">
+        <div class="item-top">
+          <p class="item-title">외부평가 실시 (마케팅·재무·총무인사)</p>
+          <span class="badge badge-info">오전</span>
+        </div>
+        <div class="item-time">07:30 ~ 12:00</div>
+        <p class="item-desc">08:00 학생 도착 여부 확인 · 10:00 종료 응원 메시지 발송</p>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <p class="item-title">건화 방문 모니터링</p>
+          <span class="badge badge-info">오후</span>
+        </div>
+        <div class="item-time">14:30 ~ 15:00 · 강남구 삼성동 봉은사로 423</div>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <p class="item-title">도화 고재현 학생 방문 모니터링</p>
+          <span class="badge badge-info">오후</span>
+        </div>
+        <div class="item-time">15:30 ~ 16:00 · 강남구 대치동 삼성로 438 (도화타워)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">✅ 내가 챙겨야 할 일</h2>
+        <span class="section-count">4건</span>
+      </div>
+
+      <div class="item">
+        <label class="todo-row">
+          <input type="checkbox" data-id="todo-1" />
+          <div>
+            <div class="item-top">
+              <p class="item-title">연구비카드 정산 마감 처리</p>
+              <span class="badge badge-urgent">오늘</span>
+            </div>
+            <p class="item-desc">12/17(목) 카드 출납일 전 오늘 마감.</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="item">
+        <label class="todo-row">
+          <input type="checkbox" data-id="todo-2" />
+          <div>
+            <div class="item-top">
+              <p class="item-title">(주)미래와도전 일학습병행제 참여 건 확인</p>
+              <span class="badge badge-urgent">긴급</span>
+            </div>
+            <p class="item-desc">심재성 교수님 오늘 06:36 전달 · 전기기기설계 직무 · 이번 주 내 공고·선발을 위해 nDRIMS 승인 등 후속 처리 확인.</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="item">
+        <label class="todo-row">
+          <input type="checkbox" data-id="todo-3" />
+          <div>
+            <div class="item-top">
+              <p class="item-title">기업현장교사 승급 신청 대상 확인</p>
+              <span class="badge badge-info">~12/21</span>
+            </div>
+            <p class="item-desc">접수기간(12/15~12/21) 내 해당 대상자 안내·접수 확인.</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="item">
+        <label class="todo-row">
+          <input type="checkbox" data-id="todo-4" />
+          <div>
+            <div class="item-top">
+              <p class="item-title">2027학년도 편입학모집 회피·배제 신고</p>
+              <span class="badge badge-info">~12/23</span>
+            </div>
+            <p class="item-desc">입학처 안내 · 해당되는 친족·관계자 있을 시 nDRIMS 제출.</p>
+          </div>
+        </label>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">⏳ 대기 · 검토 중인 일</h2>
+        <span class="section-count">3건</span>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <p class="item-title">보코 서울 명동 견적·메뉴 검토 및 회신</p>
+          <span class="badge badge-wait">회신 대기</span>
+        </div>
+        <p class="item-desc">12/29 워크샵 할인 재견적서 + 1/14 행사 한·양식 코스 메뉴판 수신(12/14). 검토 후 확정 회신 필요.</p>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <p class="item-title">‘특강 문의’ 임시보관 메일 발송</p>
+          <span class="badge badge-wait">초안 보관</span>
+        </div>
+        <p class="item-desc">수신: 공동훈련센터 지원단(swlc@koreatech.ac.kr) · 12/14 작성 초안 발송 대기.</p>
+      </div>
+
+      <div class="item">
+        <div class="item-top">
+          <p class="item-title">네이버 메일 연결</p>
+          <span class="badge badge-wait">설정 대기</span>
+        </div>
+        <p class="item-desc">앱 비밀번호 발급 후 연결 카드 ‘직접 연결’로 입력 필요.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      둡둡 비서실 · 마지막 업데이트 2026-12-15 12:30<br />
+      매일 아침 08:18 브리핑과 함께 자동으로 최신화됩니다
+    </footer>
+  </main>
+
+  <script>
+    const key = "dubdub_dashboard_checks_20261215";
+    const saved = JSON.parse(localStorage.getItem(key) || "{}");
+    document.querySelectorAll('input[type="checkbox"][data-id]').forEach((cb) => {
+      const id = cb.dataset.id;
+      const row = cb.closest(".todo-row");
+      if (saved[id]) {
+        cb.checked = true;
+        row.classList.add("done");
+      }
+      cb.addEventListener("change", () => {
+        saved[id] = cb.checked;
+        localStorage.setItem(key, JSON.stringify(saved));
+        row.classList.toggle("done", cb.checked);
+      });
+    });
+  </script>
+</body>
+</html>
